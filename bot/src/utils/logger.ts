@@ -11,6 +11,7 @@ const formatLogLine = ({
   timestamp?: unknown;
 }) => `${String(timestamp)} - ${level}: ${String(message)}`;
 
+/* eslint-disable @typescript-eslint/no-unsafe-class-instance-assignment -- winston types its transports as interfaces, so they don't count as TransportStream instances */
 export const logger = createLogger({
   transports: [
     new transports.Console({
@@ -56,3 +57,4 @@ export const logger = createLogger({
     }),
   ],
 });
+/* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment -- end of winston transports */
