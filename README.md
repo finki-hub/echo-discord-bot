@@ -42,9 +42,7 @@ Image builds use Docker BuildKit cache mounts (enabled by default in current Doc
 
 From `bot`, run `npm run lint`, `npm test`, and `npm run build`. From `api`, run `npm run build` to compile the server and admin panel.
 
-The bot overrides `@discordjs/builders`' Shapeshift dependency to version 5 for Node 26's `InspectContext` typings. Remove this override once the upstream dependency supports Node 26 without it.
-
-The API also overrides selected Strapi-pinned dependencies with same-major security updates. Upgrade Strapi with `npx @strapi/upgrade minor` from `api`, keeping all `@strapi/*` packages on the same version. Review these overrides when upgrading Strapi; incompatible major updates are not forced into its dependency graph.
+Upgrade Strapi with `npx @strapi/upgrade minor` from `api`, keeping all `@strapi/*` packages on the same version.
 
 ## Running
 
