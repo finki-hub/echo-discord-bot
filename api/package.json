@@ -27,9 +27,6 @@
     "npm": ">=8.3.0"
   },
   "name": "api",
-  "overrides": {
-    "semver@7.7.4": "7.8.6"
-  },
   "private": true,
   "scripts": {
     "build": "strapi build",

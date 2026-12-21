@@ -21,11 +21,6 @@
   "license": "MIT",
   "main": "src/main.ts",
   "name": "echo-discord-bot",
-  "overrides": {
-    "@discordjs/builders": {
-      "@sapphire/shapeshift": "5.0.0"
-    }
-  },
   "private": true,
   "scripts": {
     "build": "npm run clean && node esbuild.config.js",
