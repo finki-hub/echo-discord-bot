@@ -4,3 +4,23 @@ updates:
     directory: "/bot"
     schedule:
       interval: "daily"
+  - package-ecosystem: "npm"
+    directory: "/api"
+    schedule:
+      interval: "daily"
+    groups:
+      strapi:
+        patterns:
+          - "@strapi/*"
+    ignore:
+      # Strapi requires React 18 and React Router 6.
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-router-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
