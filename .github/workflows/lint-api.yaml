@@ -1,0 +1,20 @@
+name: Linter (API)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tsc:
+    uses: finki-hub/.github/.github/workflows/tsc.yaml@main
+    with:
+      working-directory: ./api
+      node-version: "26"
+      script: build
+    secrets: inherit
