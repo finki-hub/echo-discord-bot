@@ -58,3 +58,10 @@ export const logger = createLogger({
   ],
 });
 /* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment -- end of winston transports */
+
+export const logError = (message: string, error: unknown) => {
+  const details =
+    error instanceof Error ? (error.stack ?? error.message) : String(error);
+
+  logger.error(`${message}\n${details}`);
+};

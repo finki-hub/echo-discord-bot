@@ -1,9 +1,9 @@
 import { Collection, REST, Routes } from 'discord.js';
-import { readdirSync } from 'node:fs';
 
 import { messages } from '../translations/messages.js';
 import { type Command } from '../types/Command.js';
 import { logger } from './logger.js';
+import { getModuleFiles } from './modules.js';
 
 const commands = new Collection<string, Command>();
 
@@ -11,13 +11,9 @@ const loadCommand = async (file: string) =>
   import(`../commands/${file}`) as Promise<Command>;
 
 const refreshCommands = async () => {
-  const commandFiles = readdirSync('./dist/commands').filter((file) =>
-    file.endsWith('.js'),
-  );
-
   commands.clear();
 
-  for (const file of commandFiles) {
+  for (const file of getModuleFiles('commands')) {
     const command = await loadCommand(file);
     commands.set(command.data.name, command);
   }

@@ -3,10 +3,11 @@ import {
   SlashCommandBuilder,
 } from 'discord.js';
 
-import { getQuestionsByTerm } from '../data/questions.js';
+import { getQuestionByName } from '../data/questions.js';
 import { commands } from '../translations/commands.js';
 import { errors } from '../translations/errors.js';
 import { type Command } from '../types/Command.js';
+import { logError } from '../utils/logger.js';
 import {
   getQuestionButtons,
   getQuestionFiles,
@@ -27,7 +28,7 @@ export const getCommonCommand = (name: keyof typeof commands): Command => ({
 
   execute: async (interaction: ChatInputCommandInteraction) => {
     const keyword = interaction.options.getString('question', true);
-    const [question] = await getQuestionsByTerm(keyword);
+    const question = await getQuestionByName(keyword);
 
     if (question === undefined) {
       await interaction.editReply(errors.questionNotFound);
@@ -48,7 +49,9 @@ export const getCommonCommand = (name: keyof typeof commands): Command => ({
           name: file.name,
         })),
       });
-    } catch {
+    } catch (error) {
+      logError(errors.questionReplyFailed(question.name), error);
+
       await interaction.editReply(errors.questionNotDefinedCorrectly);
     }
   },
