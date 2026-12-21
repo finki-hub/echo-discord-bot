@@ -183,7 +183,7 @@ test('fetching and commands consume real shapes without network access', async (
   const searchUrl = urls[1];
   assert.ok(searchUrl);
   assert.equal(searchUrl.searchParams.get('filters[name][$containsi]'), term);
-  assert.equal(searchUrl.searchParams.size, 3);
+  assert.equal(searchUrl.searchParams.size, 4);
   assert.equal(searchUrl.searchParams.get('populate'), 'files');
 
   const replies: unknown[] = [];

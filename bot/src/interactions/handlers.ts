@@ -6,7 +6,7 @@ import {
 import { errors } from '../translations/errors.js';
 import { labels } from '../translations/labels.js';
 import { getCommand } from '../utils/commands.js';
-import { logger } from '../utils/logger.js';
+import { logError, logger } from '../utils/logger.js';
 import { handleFaqAutocomplete } from './questions.js';
 
 export const handleChatInputCommand = async (
@@ -14,13 +14,11 @@ export const handleChatInputCommand = async (
 ) => {
   try {
     await interaction.deferReply();
-  } catch {
-    await interaction.reply(errors.commandError);
+  } catch (error) {
+    logError(errors.commandExecutionFailed(interaction.commandName), error);
 
     return;
   }
-
-  const command = await getCommand(interaction.commandName);
 
   logger.info(
     `[${labels.chat}] ${interaction.user.tag}: ${interaction.toString()} [${
@@ -30,18 +28,27 @@ export const handleChatInputCommand = async (
     }]`,
   );
 
-  if (command === undefined) {
-    await interaction.editReply(errors.commandError);
-
-    return;
-  }
-
   try {
-    await command.execute(interaction);
-  } catch {
-    await interaction.editReply(errors.commandError);
+    const command = await getCommand(interaction.commandName);
 
-    logger.error(errors.commandExecutionFailed(interaction.commandName));
+    if (command === undefined) {
+      await interaction.editReply(errors.commandError);
+
+      return;
+    }
+
+    await command.execute(interaction);
+  } catch (error) {
+    logError(errors.commandExecutionFailed(interaction.commandName), error);
+
+    try {
+      await interaction.editReply(errors.commandError);
+    } catch (replyError) {
+      logError(
+        errors.commandExecutionFailed(interaction.commandName),
+        replyError,
+      );
+    }
   }
 };
 
@@ -65,5 +72,9 @@ export const handleAutocompleteCommand = async (
     }]`,
   );
 
-  await autocompleteHandlers[option.name]?.(interaction);
+  try {
+    await autocompleteHandlers[option.name]?.(interaction);
+  } catch (error) {
+    logError(errors.autocompleteError(option.name), error);
+  }
 };
