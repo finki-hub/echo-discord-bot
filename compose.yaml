@@ -38,6 +38,7 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET}
       TRANSFER_TOKEN_SALT: ${TRANSFER_TOKEN_SALT}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
     ports:
       - ${PORT}:${PORT}
     volumes:
@@ -47,7 +48,8 @@ services:
       - ./api/package.json:/opt/package.json
       - ./api/package-lock.json:/opt/package-lock.json
     depends_on:
-      - database
+      database:
+        condition: service_healthy
 
   database:
     container_name: echo-postgres-dev
@@ -59,3 +61,9 @@ services:
       POSTGRES_DB: ${DATABASE_NAME}
     volumes:
       - ./data:/var/lib/postgresql/data/
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

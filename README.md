@@ -14,7 +14,7 @@ Both subprojects require Node.js 26. Use the version in `.nvmrc` for local devel
 
 ### Installation (Docker)
 
-The project is available as a Docker image on GHCR as `finki-hub/echo-discord-bot` and `finki-hub/echo-strapi`. Beware that there are two (three with PostgreSQL) Docker images which have to be running at the same time.
+The project is available as a Docker image on GHCR as `finki-hub/echo-discord-bot-bot` and `finki-hub/echo-discord-bot-strapi`. Beware that there are two (three with PostgreSQL) Docker images which have to be running at the same time.
 
 Using the provided production Docker Compose setup:
 
@@ -44,7 +44,7 @@ From `bot`, run `npm run lint`, `npm test`, and `npm run build`. From `api`, run
 
 The bot overrides `@discordjs/builders`' Shapeshift dependency to version 5 for Node 26's `InspectContext` typings. Remove this override once the upstream dependency supports Node 26 without it.
 
-The API also overrides selected Strapi-pinned dependencies with same-major security updates. Review these overrides when upgrading Strapi; incompatible major updates are not forced into its dependency graph.
+The API also overrides selected Strapi-pinned dependencies with same-major security updates. Upgrade Strapi with `npx @strapi/upgrade minor` from `api`, keeping all `@strapi/*` packages on the same version. Review these overrides when upgrading Strapi; incompatible major updates are not forced into its dependency graph.
 
 ## Running
 
@@ -64,7 +64,7 @@ If Docker Desktop does not detect development source edits, set `CHOKIDAR_USEPOL
 
 ## Configuration
 
-Copy the `.env.example` file in the project root, rename it to `.env` and edit the environment variables inside. Do not reuse the example secrets in a deployed instance.
+Copy the `.env.example` file in the project root, rename it to `.env` and edit the environment variables inside. Do not reuse the example secrets in a deployed instance. `ENCRYPTION_KEY` lets Strapi encrypt stored API tokens; keep it stable once set.
 
 The bot reads FAQ content without authentication. In Strapi's Users & Permissions settings, enable the `question.find` action for the Public role. Keep question creation, updates, and deletion restricted to authorized users.
 
