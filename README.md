@@ -18,6 +18,8 @@ A Discord bot for answering frequently asked questions. Questions are managed in
 
 ## Development
 
+On first run, also complete steps 5 and 6 of the setup.
+
 To run everything in Docker, copy `.env.example` to `.env` and run `docker compose up -d --build`. If Strapi does not pick up source changes, uncomment the `CHOKIDAR_*` variables in `.env`.
 
 To run without Docker, you need Node.js 26 and PostgreSQL:
@@ -31,7 +33,7 @@ Before committing, run `npm run lint` and `npm test` in `bot`, and `npm run buil
 ## Upgrading
 
 - **Strapi:** run `npx @strapi/upgrade minor` in `api`. Dependabot ignores `@strapi/*` so that the packages stay on the same version.
-- **PostgreSQL:** a new major version cannot read the old `data` directory. Dump the database first and restore it after upgrading.
+- **PostgreSQL:** a new major version cannot read the old `data` directory. Dump the database, move `data` away, upgrade, and restore the dump.
 
 ## License
 
