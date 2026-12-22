@@ -13,12 +13,13 @@ A Discord bot for answering frequently asked questions. Questions are managed in
 2. Fill in `.env`. Replace every example secret, and keep `ENCRYPTION_KEY` unchanged once set.
 3. Create `public/uploads`, writable by UID 1000.
 4. Run `docker compose up -d`.
-5. Create an administrator at `http://localhost:1337/admin`.
-6. In Settings > Users & Permissions > Roles > Public, enable `find` for Question. The bot cannot read questions without it.
+5. Create an administrator at `http://localhost:1337/admin` and publish questions there.
+
+The Public role gets read access to questions on the first start, because the bot reads them without authentication.
 
 ## Development
 
-On first run, also complete steps 5 and 6 of the setup.
+On first run, also create an administrator, as in step 5 of the setup.
 
 To run everything in Docker, copy `.env.example` to `.env` and run `docker compose up -d --build`. If Strapi does not pick up source changes, uncomment the `CHOKIDAR_*` variables in `.env`.
 
@@ -28,7 +29,7 @@ To run without Docker, you need Node.js 26 and PostgreSQL:
 2. Run `npm ci` in both `api` and `bot`.
 3. Run `npm run develop` in `api`, then `npm run dev` in `bot`.
 
-Before committing, run `npm run lint` and `npm test` in `bot`, and `npm run build` in both.
+Before committing, run `npm run lint` and `npm test` in `bot`, and `npm run build` in both. `npm test` in `api` needs a build and a PostgreSQL database named `strapi_test`.
 
 ## Upgrading
 

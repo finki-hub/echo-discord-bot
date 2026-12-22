@@ -33,7 +33,8 @@
     "deploy": "strapi deploy",
     "develop": "strapi develop",
     "start": "strapi start",
-    "strapi": "strapi"
+    "strapi": "strapi",
+    "test": "node --test test/*.test.js"
   },
   "strapi": {
     "uuid": "cb008333-d01a-479f-862e-d6907bd0e3a2"
