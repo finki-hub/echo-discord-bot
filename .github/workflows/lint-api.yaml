@@ -31,7 +31,8 @@ jobs:
         image: postgres:19
         env:
           POSTGRES_USER: strapi
-          POSTGRES_PASSWORD: strapi
+          # The database only exists for this job, so it needs no password.
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: strapi_test
         ports:
           - 5432:5432
@@ -58,4 +59,3 @@ jobs:
         env:
           DATABASE_HOST: 127.0.0.1
           DATABASE_USERNAME: strapi
-          DATABASE_PASSWORD: strapi
