@@ -1,6 +1,6 @@
 # Echo Discord Bot
 
-Echo Discord Bot is a Discord bot that provides FAQ functionality. It's powered by [discord.js](https://github.com/discordjs/discord.js) v14, [Strapi](https://github.com/strapi/strapi) v5 and PostgreSQL v16.
+Echo Discord Bot is a Discord bot that provides FAQ functionality. It's powered by [discord.js](https://github.com/discordjs/discord.js) v14, [Strapi](https://github.com/strapi/strapi) v5 and PostgreSQL v19.
 
 It's recommended to run this application in a Docker environment if you wish to retain your sanity.
 
@@ -60,11 +60,17 @@ If Docker Desktop does not detect development source edits, set `CHOKIDAR_USEPOL
 2. Run the Strapi project: `cd api && npm run start` or `cd api && npm run develop` for development mode
 3. Run the Discord bot project: `cd ../bot && npm run start` or `cd ../bot && npm run dev` for development mode
 
+### Upgrading PostgreSQL
+
+PostgreSQL 19 cannot read a data directory created by an older major version. Dump the database with the old version, move `data` away, start the new version, and restore the dump.
+
 ## Configuration
 
-Copy the `.env.example` file in the project root, rename it to `.env` and edit the environment variables inside. Do not reuse the example secrets in a deployed instance. `ENCRYPTION_KEY` lets Strapi encrypt stored API tokens; keep it stable once set.
+Copy the `.env.example` file in the project root, rename it to `.env` and edit the environment variables inside. When running without Docker, put the bot variables in `bot/.env` and the Strapi and database variables in `api/.env` instead. Do not reuse the example secrets in a deployed instance. `ENCRYPTION_KEY` lets Strapi encrypt stored API tokens; keep it stable once set.
 
 The bot reads FAQ content without authentication. In Strapi's Users & Permissions settings, enable the `question.find` action for the Public role. Keep question creation, updates, and deletion restricted to authorized users.
+
+Question names are limited to 100 characters and their content to 1892, so that answers fit Discord's limits.
 
 ## License
 
