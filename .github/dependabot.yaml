@@ -8,11 +8,9 @@ updates:
     directory: "/api"
     schedule:
       interval: "daily"
-    groups:
-      strapi:
-        patterns:
-          - "@strapi/*"
     ignore:
+      # Strapi packages are upgraded together with @strapi/upgrade.
+      - dependency-name: "@strapi/*"
       # Strapi requires React 18 and React Router 6.
       - dependency-name: "react"
         update-types: ["version-update:semver-major"]
