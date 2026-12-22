@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { execute as list } from '../src/commands/list.js';
-import { getAllQuestions, getQuestionsByTerm } from '../src/data/questions.js';
+import {
+  getAllQuestionNames,
+  getQuestionByTerm,
+} from '../src/data/questions.js';
 import { StrapiQuestionSchema } from '../src/schemas/QuestionSchema.js';
 import { getCommonCommand } from '../src/shared/question.js';
 import { getQuestionFiles } from '../src/utils/questions.js';
@@ -175,11 +178,11 @@ test('fetching and commands consume real shapes without network access', async (
     );
   });
 
-  const fetchedAll = await getAllQuestions();
-  assert.equal(fetchedAll[0]?.name, question.name);
+  const fetchedAll = await getAllQuestionNames();
+  assert.equal(fetchedAll[0], question.name);
   const term = 'a&b+#? / ü=filters[name][$eq]';
-  const fetchedSearch = await getQuestionsByTerm(term);
-  assert.equal(fetchedSearch[0]?.content, question.content);
+  const fetchedSearch = await getQuestionByTerm(term);
+  assert.equal(fetchedSearch?.content, question.content);
   const searchUrl = urls[1];
   assert.ok(searchUrl);
   assert.equal(searchUrl.searchParams.get('filters[name][$containsi]'), term);
@@ -226,6 +229,6 @@ test('non-success HTTP responses are rejected before reading their body', async 
       status: 503,
     }),
   );
-  await assert.rejects(getAllQuestions(), httpFailure);
-  await assert.rejects(getQuestionsByTerm('test'), httpFailure);
+  await assert.rejects(getAllQuestionNames(), httpFailure);
+  await assert.rejects(getQuestionByTerm('test'), httpFailure);
 });

@@ -1,6 +1,6 @@
 import { getStrapiUrl } from '../config/environment.js';
 import {
-  type Question,
+  StrapiQuestionNamesSchema,
   StrapiQuestionSchema,
 } from '../schemas/QuestionSchema.js';
 
@@ -26,62 +26,59 @@ const fetchQuestions = async (parameters: Record<string, string>) => {
     throw new Error(`Question API request failed (${response.status})`);
   }
 
-  return StrapiQuestionSchema.parse(await response.json());
+  return response.json();
 };
 
-export const getQuestionsByTerm = async (term: string) => {
-  const { data } = await fetchQuestions({
+export const getQuestionByTerm = async (term: string) => {
+  const response = await fetchQuestions({
     'filters[name][$containsi]': term,
+    'pagination[pageSize]': '1',
     populate: 'files',
   });
 
-  return data;
+  return StrapiQuestionSchema.parse(response).data[0];
 };
 
 export const getQuestionByName = async (name: string) => {
-  const questions = await getQuestionsByTerm(name);
-  const normalizedName = name.toLowerCase();
+  const response = await fetchQuestions({
+    'filters[name][$eqi]': name,
+    populate: 'files',
+  });
+  const { data: exactMatches } = StrapiQuestionSchema.parse(response);
+  const exactMatch =
+    exactMatches.find((question) => question.name === name) ?? exactMatches[0];
 
-  return (
-    questions.find((question) => question.name === name) ??
-    questions.find(
-      (question) => question.name.toLowerCase() === normalizedName,
-    ) ??
-    questions[0]
-  );
+  return exactMatch ?? getQuestionByTerm(name);
 };
 
-export const getAllQuestions = async () => {
-  const questions: Question[] = [];
+// Requests names only, so one invalid question cannot break the whole list.
+export const getAllQuestionNames = async () => {
+  const names: string[] = [];
   let page = 1;
   let pageCount: number;
 
   do {
-    const { data, meta } = await fetchQuestions({
+    const response = await fetchQuestions({
+      'fields[0]': 'name',
       'pagination[page]': String(page),
     });
+    const { data, meta } = StrapiQuestionNamesSchema.parse(response);
 
-    questions.push(...data);
+    names.push(...data.map((question) => question.name));
     pageCount = meta.pagination.pageCount;
     page += 1;
   } while (page <= pageCount);
 
-  return questions;
+  return names;
 };
 
 const namesCache: { expiresAt: number; names?: Promise<string[]> } = {
   expiresAt: 0,
 };
 
-const fetchQuestionNames = async () => {
-  const questions = await getAllQuestions();
-
-  return questions.map((question) => question.name);
-};
-
 export const getQuestionNames = async () => {
   if (namesCache.names === undefined || namesCache.expiresAt <= Date.now()) {
-    namesCache.names = fetchQuestionNames();
+    namesCache.names = getAllQuestionNames();
     namesCache.expiresAt = Date.now() + NAMES_TTL;
   }
 

@@ -3,9 +3,10 @@ import {
   SlashCommandBuilder,
 } from 'discord.js';
 
-import { getAllQuestions } from '../data/questions.js';
+import { getAllQuestionNames } from '../data/questions.js';
 import { commands } from '../translations/commands.js';
 import { errors } from '../translations/errors.js';
+import { logError } from '../utils/logger.js';
 import { splitLines } from '../utils/messages.js';
 
 const name = 'list';
@@ -15,15 +16,20 @@ export const data = new SlashCommandBuilder()
   .setDescription(commands[name]);
 
 export const execute = async (interaction: ChatInputCommandInteraction) => {
-  const questions = await getAllQuestions();
+  const names = await getAllQuestionNames();
 
   const [firstMessage, ...remainingMessages] = splitLines(
-    questions.map((question, index) => `${index + 1}. ${question.name}`),
+    names.map((question, index) => `${index + 1}. ${question}`),
   );
 
   await interaction.editReply(firstMessage ?? errors.noQuestions);
 
-  for (const message of remainingMessages) {
-    await interaction.followUp(message);
+  try {
+    for (const message of remainingMessages) {
+      await interaction.followUp(message);
+    }
+  } catch (error) {
+    // Keep the messages that were already sent.
+    logError(errors.commandExecutionFailed(name), error);
   }
 };
