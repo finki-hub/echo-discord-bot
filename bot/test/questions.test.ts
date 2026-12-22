@@ -9,7 +9,11 @@ import {
 } from '../src/data/questions.js';
 import { StrapiQuestionSchema } from '../src/schemas/QuestionSchema.js';
 import { getCommonCommand } from '../src/shared/question.js';
-import { getQuestionFiles, getQuestionText } from '../src/utils/questions.js';
+import {
+  getQuestionButtons,
+  getQuestionFiles,
+  getQuestionText,
+} from '../src/utils/questions.js';
 
 // Exact synthetic record captured from Strapi 5.59; i18n is disabled.
 const question = {
@@ -63,6 +67,21 @@ test('attachment URLs support local paths and absolute providers', (context) => 
       [{ name: 'image.png', url: expected }],
     );
   }
+});
+
+test('links without a protocol get one', () => {
+  const [parsed] = StrapiQuestionSchema.parse(
+    response({
+      ...question,
+      links: { A: 'httpbin.org', B: 'HTTPS://example.com', C: 'https://a.mk' },
+    }),
+  ).data;
+  assert.ok(parsed);
+  const [row] = getQuestionButtons(parsed);
+  assert.deepEqual(
+    row?.toJSON().components.map((button) => 'url' in button && button.url),
+    ['https://httpbin.org', 'HTTPS://example.com', 'https://a.mk'],
+  );
 });
 
 test('the longest allowed question fits in a message', () => {

@@ -3,6 +3,8 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { getStrapiUrl } from '../config/environment.js';
 import { type Question } from '../schemas/QuestionSchema.js';
 
+const protocolPattern = /^https?:\/\//iu;
+
 export const getQuestionText = (question: Question) =>
   `
 ## __${question.name.trim()}__
@@ -24,7 +26,7 @@ export const getQuestionButtons = (question: Question) => {
         .setStyle(ButtonStyle.Link)
         .setEmoji('🔗')
         .setLabel(name)
-        .setURL(url.startsWith('http') ? url : `https://${url}`),
+        .setURL(protocolPattern.test(url) ? url : `https://${url}`),
     );
 
     row.addComponents(buttons);
