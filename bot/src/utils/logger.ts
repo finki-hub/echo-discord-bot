@@ -59,9 +59,20 @@ export const logger = createLogger({
 });
 /* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment -- end of winston transports */
 
-export const logError = (message: string, error: unknown) => {
-  const details =
-    error instanceof Error ? (error.stack ?? error.message) : String(error);
+// Discord errors carry the request URL, which can contain an interaction token,
+// so only the stacks are logged, never the whole error.
+const formatError = (error: unknown): string => {
+  if (!(error instanceof Error)) {
+    return String(error);
+  }
 
-  logger.error(`${message}\n${details}`);
+  const details = error.stack ?? error.message;
+
+  return error.cause === undefined
+    ? details
+    : `${details}\nCaused by: ${formatError(error.cause)}`;
+};
+
+export const logError = (message: string, error: unknown) => {
+  logger.error(`${message}\n${formatError(error)}`);
 };

@@ -35,34 +35,41 @@ const transliterations: Record<string, string[]> = {
   ш: ['s', 'sh'],
 };
 
-const matchesFromStart = (text: string, term: string): boolean => {
-  if (term === '') {
+export const matchesTerm = (text: string, term: string) => {
+  const normalizedTerm = term.trim().toLowerCase();
+
+  if (normalizedTerm === '') {
     return true;
   }
 
-  const letter = text.at(0);
+  // How much of the term each match in progress has consumed. Tracking these
+  // together keeps ambiguous transliterations from backtracking.
+  let offsets = new Set<number>();
 
-  return (
-    letter !== undefined &&
-    [letter, ...(transliterations[letter] ?? [])].some(
-      (variant) =>
-        variant.startsWith(term) ||
-        (term.startsWith(variant) &&
-          matchesFromStart(text.slice(1), term.slice(variant.length))),
-    )
-  );
-};
+  for (const letter of text.toLowerCase()) {
+    const nextOffsets = new Set<number>();
 
-export const matchesTerm = (text: string, term: string) => {
-  const normalizedText = text.toLowerCase();
-  const normalizedTerm = term.trim().toLowerCase();
+    // A match can start at any letter.
+    offsets.add(0);
 
-  return (
-    normalizedTerm === '' ||
-    Array.from(normalizedText).some((_, index) =>
-      matchesFromStart(normalizedText.slice(index), normalizedTerm),
-    )
-  );
+    for (const offset of offsets) {
+      const remaining = normalizedTerm.slice(offset);
+
+      for (const variant of [letter, ...(transliterations[letter] ?? [])]) {
+        if (variant.startsWith(remaining)) {
+          return true;
+        }
+
+        if (remaining.startsWith(variant)) {
+          nextOffsets.add(offset + variant.length);
+        }
+      }
+    }
+
+    offsets = nextOffsets;
+  }
+
+  return false;
 };
 
 export const createOptions = (names: string[], term: string) => {

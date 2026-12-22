@@ -68,21 +68,30 @@ const QuestionSchema = z
     updatedAt: true,
   });
 
+const MetaSchema = z
+  .object({
+    pagination: z
+      .object({
+        page: z.number(),
+        pageCount: z.number(),
+        pageSize: z.number(),
+        total: z.number(),
+      })
+      .strict(),
+  })
+  .strict();
+
 export const StrapiQuestionSchema = z
   .object({
     data: z.array(QuestionSchema),
-    meta: z
-      .object({
-        pagination: z
-          .object({
-            page: z.number(),
-            pageCount: z.number(),
-            pageSize: z.number(),
-            total: z.number(),
-          })
-          .strict(),
-      })
-      .strict(),
+    meta: MetaSchema,
+  })
+  .strict();
+
+export const StrapiQuestionNamesSchema = z
+  .object({
+    data: z.array(z.object({ name: z.string() })),
+    meta: MetaSchema,
   })
   .strict();
 
