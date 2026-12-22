@@ -14,11 +14,13 @@
     "name": {
       "type": "string",
       "required": true,
-      "unique": true
+      "unique": true,
+      "maxLength": 100
     },
     "content": {
       "type": "text",
-      "required": true
+      "required": true,
+      "maxLength": 1892
     },
     "links": {
       "type": "json"

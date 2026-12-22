@@ -9,7 +9,7 @@ import {
 } from '../src/data/questions.js';
 import { StrapiQuestionSchema } from '../src/schemas/QuestionSchema.js';
 import { getCommonCommand } from '../src/shared/question.js';
-import { getQuestionFiles } from '../src/utils/questions.js';
+import { getQuestionFiles, getQuestionText } from '../src/utils/questions.js';
 
 // Exact synthetic record captured from Strapi 5.59; i18n is disabled.
 const question = {
@@ -63,6 +63,20 @@ test('attachment URLs support local paths and absolute providers', (context) => 
       [{ name: 'image.png', url: expected }],
     );
   }
+});
+
+test('the longest allowed question fits in a message', () => {
+  const [longest] = StrapiQuestionSchema.parse(
+    response({
+      ...question,
+      content: 'c'.repeat(1_892),
+      name: 'n'.repeat(100),
+    }),
+  ).data;
+  assert.ok(longest);
+  const text = getQuestionText(longest);
+  assert.ok(text.startsWith('## __n'));
+  assert.equal(text.length, 2_000);
 });
 
 test('captured list and populated search responses parse without locale', () => {
