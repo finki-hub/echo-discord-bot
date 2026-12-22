@@ -42,7 +42,7 @@ Image builds use Docker BuildKit cache mounts (enabled by default in current Doc
 
 From `bot`, run `npm run lint`, `npm test`, and `npm run build`. From `api`, run `npm run build` to compile the server and admin panel.
 
-Upgrade Strapi with `npx @strapi/upgrade minor` from `api`, keeping all `@strapi/*` packages on the same version.
+Upgrade Strapi with `npx @strapi/upgrade minor` from `api`, keeping all `@strapi/*` packages on the same version. Dependabot ignores these packages.
 
 ## Running
 
