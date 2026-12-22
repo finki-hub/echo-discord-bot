@@ -36,15 +36,11 @@ export const getCommonCommand = (name: keyof typeof commands): Command => ({
       return;
     }
 
-    const messageContent = getQuestionText(question);
-    const messageButtons = getQuestionButtons(question);
-    const files = getQuestionFiles(question);
-
     try {
       await interaction.editReply({
-        components: messageButtons,
-        content: messageContent,
-        files: files.map((file) => ({
+        components: getQuestionButtons(question),
+        content: getQuestionText(question),
+        files: getQuestionFiles(question).map((file) => ({
           attachment: file.url,
           name: file.name,
         })),
