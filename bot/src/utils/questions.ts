@@ -5,7 +5,7 @@ import { type Question } from '../schemas/QuestionSchema.js';
 
 export const getQuestionText = (question: Question) =>
   `
-__## ${question.name.trim()}__
+## __${question.name.trim()}__
 ${question.content.trim()}`.trim();
 
 export const getQuestionButtons = (question: Question) => {
