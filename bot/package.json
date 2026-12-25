@@ -1,7 +1,7 @@
 {
   "dependencies": {
-    "discord-api-types": "^0.38.64",
-    "discord.js": "^14.28.1",
+    "discord-api-types": "^0.38.65",
+    "discord.js": "^14.29.0",
     "winston": "^3.19.0",
     "winston-daily-rotate-file": "^5.0.0",
     "zod": "^4.6.7"
@@ -10,7 +10,7 @@
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
-    "eslint-config-imperium": "^5.2.0",
+    "eslint-config-imperium": "^5.3.0",
     "rimraf": "^6.1.6",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3"
